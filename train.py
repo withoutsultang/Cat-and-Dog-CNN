@@ -2,22 +2,15 @@
 
 import argparse
 from pathlib import Path
-import torch
-from torch.utils.data import DataLoader, random_split
-from torch import optim
-from torch import nn
-from utils import CatandDog, transform
-from trainer import Trainer
-from model import ResNet18Binary
-
 def define_arg():
     p = argparse.ArgumentParser()
 
     p.add_argument("--data-dir", type=Path, required=True, help="Directory containing cats/ and dogs/")
+    p.add_argument("--check-data", action="store_true", help="Check image inputs and exit before training")
     p.add_argument("--model_fn", type=Path, default=Path("outputs/resnet18.pth"))
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--no-pretrained", action="store_true")
-    p.add_argument("--gpu_id", type=int, default=0 if torch.cuda.is_available() else -1)
+    p.add_argument("--gpu_id", type=int, default=None)
     p.add_argument("--batch_size", type=int, default=64)
     p.add_argument("--n_epochs", type=int, default=10)
     p.add_argument("--verbose", type=int, default=1)
@@ -25,11 +18,21 @@ def define_arg():
     config = p.parse_args()
     if config.n_epochs < 1 or config.batch_size < 1:
         p.error("--n_epochs and --batch_size must be positive")
-    config.device = torch.device("cuda:%d" % config.gpu_id if config.gpu_id >= 0 else "cpu")
-
     return config
 
 def main(config):
+    import torch
+    from torch.utils.data import DataLoader, random_split
+    from torch import optim
+    from torch import nn
+    from utils import CatandDog, transform
+    from trainer import Trainer
+    from model import ResNet18Binary
+
+    if config.gpu_id is None:
+        config.gpu_id = 0 if torch.cuda.is_available() else -1
+    config.device = torch.device("cuda:%d" % config.gpu_id if config.gpu_id >= 0 else "cpu")
+
     # 학습 및 검증 데이터셋 분할 (80:20)
     torch.manual_seed(config.seed)
     dataset = CatandDog(config.data_dir, transform)
@@ -65,4 +68,7 @@ def main(config):
 # Main 함수 실행
 if __name__ == "__main__":
     config = define_arg()
+    if config.check_data:
+        from dataset_files import check_data
+        raise SystemExit(check_data(config.data_dir))
     main(config)
