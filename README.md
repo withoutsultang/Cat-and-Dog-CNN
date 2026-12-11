@@ -39,3 +39,5 @@ python predict.py path/to/image.jpg --weights outputs/resnet18.pth
 | [실험 노트북](machineLearning_catvsdog.ipynb) | 데이터 확인, 모델 비교, 시각화 |
 | [모델](model.py) · [데이터셋](utils.py) | VGG-16, ResNet-18, 이미지 입력 처리 |
 | [학습](train.py) · [검증](trainer.py) · [추론](predict.py) | 체크포인트 저장과 이미지 예측 |
+
+학습 전에 `python train.py --data-dir ./data --check-data`로 입력을 검사할 수 있습니다. Pillow로 cats/와 dogs/의 JPG·JPEG·PNG를 실제 RGB로 읽고 폴더별 정상·불량 수를 출력합니다. 폴더 누락, 빈 클래스 또는 읽기 실패 시 종료 코드 1을 반환합니다. 검사에는 PyTorch나 모델 파일이 필요하지 않습니다.

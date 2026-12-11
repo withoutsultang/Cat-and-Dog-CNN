@@ -1,6 +1,6 @@
 # utils.py
 
-import os
+from dataset_files import class_files
 from PIL import Image
 from torchvision import transforms
 from torch.utils.data import Dataset
@@ -13,11 +13,8 @@ class CatandDog(Dataset):
         self.images = []
         # 고양이와 강아지 폴더의 이미지를 리스트에 추가
         for label, folder in enumerate(("cats", "dogs")):
-            path = os.path.join(root, folder)
-            for image in sorted(os.listdir(path)):
-                image_path = os.path.join(path, image)
-                if os.path.isfile(image_path) and image.lower().endswith((".jpg", ".jpeg", ".png")):
-                    self.images.append((image_path, float(label)))
+            for image_path in class_files(root, folder):
+                self.images.append((str(image_path), float(label)))
 
     def __len__(self):
         # 데이터셋의 총 이미지 개수 반환
